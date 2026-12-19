@@ -85,11 +85,20 @@ async function signPayload(key, payload) {
   return PREFIX + bytesToB64u(data) + '.' + bytesToB64u(sig);
 }
 
+function cleanOwner(v) { return typeof v === 'string' ? v.trim().slice(0, 40) : ''; }
+
 function loadList() {
   try {
     const raw = localStorage.getItem(LS_KEYS);
     const v = raw ? JSON.parse(raw) : [];
-    list = Array.isArray(v) ? v.filter(function (x) { return x && typeof x.key === 'string'; }) : [];
+    list = Array.isArray(v) ? v.filter(function (x) { return x && typeof x.key === 'string'; }).map(function (x) {
+      return {
+        key: x.key,
+        owner: cleanOwner(x.owner),
+        created: typeof x.created === 'string' ? x.created : '',
+        expires: typeof x.expires === 'string' ? x.expires : ''
+      };
+    }) : [];
   } catch (e) { list = []; }
   return list;
 }
@@ -128,7 +137,7 @@ function render() {
   if (list.length === 0) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 5;
+    td.colSpan = 6;
     td.textContent = 'nenhuma key ainda';
     tr.appendChild(td);
     tb.appendChild(tr);
@@ -141,6 +150,22 @@ function render() {
     tdKey.className = 'key';
     tdKey.textContent = k.key;
     tr.appendChild(tdKey);
+
+    const tdOwner = document.createElement('td');
+    const oi = document.createElement('input');
+    oi.type = 'text';
+    oi.className = 'owner';
+    oi.placeholder = 'sem dono';
+    oi.maxLength = 40;
+    oi.value = k.owner || '';
+    oi.addEventListener('change', function () {
+      k.owner = cleanOwner(oi.value);
+      oi.value = k.owner;
+      saveList();
+      msg(k.owner ? 'dono: ' + k.owner : 'dono removido');
+    });
+    tdOwner.appendChild(oi);
+    tr.appendChild(tdOwner);
 
     const tdC = document.createElement('td');
     tdC.textContent = k.created || '';
@@ -192,13 +217,14 @@ async function create() {
   if (!(qty >= 1 && qty <= 100)) { msg('qtd invalida (1 a 100)'); return; }
   el('create').disabled = true;
   msg('criando...');
+  const owner = cleanOwner(el('owner').value);
   try {
     const made = [];
     const created = isoFromYmd(todayYmd());
     for (let i = 0; i < qty; i++) {
       const p = await makePayload(days);
       const key = await signPayload(privKey, p.payload);
-      const row = { key: key, created: created, expires: p.expires };
+      const row = { key: key, owner: owner, created: created, expires: p.expires };
       list.unshift(row);
       made.push(key);
     }
@@ -240,7 +266,7 @@ function importList(file) {
       let added = 0;
       for (const r of arr) {
         if (!r || typeof r.key !== 'string' || !r.key.startsWith(PREFIX) || have.has(r.key)) continue;
-        list.unshift({ key: r.key, created: String(r.created || ''), expires: String(r.expires || '') });
+        list.unshift({ key: r.key, owner: cleanOwner(r.owner), created: String(r.created || ''), expires: String(r.expires || '') });
         have.add(r.key);
         added++;
       }
