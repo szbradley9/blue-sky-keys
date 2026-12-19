@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blue Sky Keys</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1220;color:#e8eef7;margin:24px}
+input,button{padding:8px;border-radius:8px;border:1px solid #35507a;background:#101b30;color:#fff;font-size:14px}
+button{cursor:pointer;background:#1453d6}
+button:disabled{opacity:.55;cursor:default}
+button.sm{padding:4px 10px;font-size:12px;background:#1453d6}
+button.del{padding:4px 10px;font-size:12px;background:#3d4452;margin-left:4px}
+button.danger{background:#7a1f1f}
+table{border-collapse:collapse;width:100%;margin-top:16px}
+td,th{border-bottom:1px solid #24354f;padding:8px;text-align:left;font-size:13px;vertical-align:top}
+td.key{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+.bad{color:#ff7b7b}.ok{color:#7ee2a0}.new{color:#ffc24b}
+#m{margin-top:12px;font-size:14px;white-space:pre-wrap;word-break:break-all}
+#lock{max-width:320px;margin:64px auto;padding:24px;border:1px solid #24354f;border-radius:12px;background:#101b30}
+#lock h2{margin:0 0 6px;font-size:20px}
+#lock p{margin:0 0 14px;font-size:13px;color:#93a4bd}
+#lock input{width:100%;box-sizing:border-box;margin-bottom:10px}
+#lock button{width:100%}
+#lock .err{min-height:18px;margin-top:10px;font-size:13px;color:#ff7b7b}
+#app{display:none}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#bar h1{margin:0}
+#bar button{margin-left:0}
+#toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#toolbar input[type=number]{width:80px}
+</style>
+</head>
+<body>
+<div id="lock">
+  <h2>Blue Sky Keys</h2>
+  <p>Acesso restrito.</p>
+  <input id="pw" type="password" placeholder="Senha" autocomplete="current-password">
+  <button id="enter" type="button">Entrar</button>
+  <div class="err" id="err"></div>
+</div>
+<div id="app">
+  <div id="bar">
+    <h1>Blue Sky Keys</h1>
+    <button id="out" type="button" class="del">Sair</button>
+  </div>
+  <p>Cada key vale ate a data de expiracao e e validada no app sem servidor.</p>
+  <div id="toolbar">
+    <label>Dias <input id="d" type="number" value="30" min="1" max="36500"></label>
+    <label>Qtd <input id="q" type="number" value="1" min="1" max="100"></label>
+    <button id="create" type="button">Criar</button>
+    <button id="copyall" type="button">Copiar todas</button>
+    <button id="exp" type="button">Baixar lista</button>
+    <label>Importar <input id="imp" type="file" accept="application/json"></label>
+    <button id="wipe" class="danger" type="button">Apagar todas</button>
+  </div>
+  <div id="m"></div>
+  <table>
+    <thead><tr><th>Key</th><th>Criada</th><th>Expira</th><th>Status</th><th>Acao</th></tr></thead>
+    <tbody id="t"></tbody>
+  </table>
+</div>
+<script src="./app.js"></script>
+</body>
+</html>
